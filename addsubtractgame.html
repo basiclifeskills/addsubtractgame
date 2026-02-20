@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Maths Fun! ➕➖</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            font-family: "Arial Rounded MT Bold", Arial, sans-serif;
+            background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 12px;
+        }
+
+        .app {
+            background: white;
+            border-radius: 28px;
+            padding: 18px 16px 22px;
+            width: 100%;
+            max-width: 480px;
+            margin: 8px auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.18);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: clamp(22px, 6vw, 32px);
+            color: #7c3aed;
+            text-shadow: 2px 2px 0 #e9d5ff;
+            margin-bottom: 4px;
+        }
+
+        /* ── MODE SELECTOR ── */
+        .mode-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 12px 0;
+        }
+
+        .mode-btn {
+            flex: 1;
+            max-width: 140px;
+            padding: 10px 8px;
+            border: none;
+            border-radius: 14px;
+            font-size: clamp(14px, 4vw, 17px);
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.15s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .mode-btn:active { transform: scale(0.95); }
+        .mode-add  { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .mode-sub  { background: linear-gradient(135deg, #ef4444, #f97316); }
+        .mode-mix  { background: linear-gradient(135deg, #8b5cf6, #6366f1); }
+        .mode-btn.active-mode { outline: 4px solid #1e1b4b; outline-offset: 2px; }
+
+        /* ── LEVEL SELECTOR ── */
+        .level-row {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .level-btn {
+            flex: 1;
+            max-width: 110px;
+            padding: 7px 6px;
+            border: none;
+            border-radius: 12px;
+            font-size: clamp(12px, 3.5vw, 14px);
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .level-easy   { background: linear-gradient(135deg, #22c55e, #16a34a); }
+        .level-medium { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .level-hard   { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .level-btn.active-level { outline: 3px solid #1e1b4b; outline-offset: 2px; }
+
+        /* ── STATS ROW ── */
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 12px;
+            gap: 6px;
+        }
+
+        .stat-box {
+            flex: 1;
+            background: #f5f3ff;
+            border-radius: 14px;
+            padding: 8px 6px;
+            font-size: clamp(12px, 3.2vw, 14px);
+            color: #4b5563;
+            font-weight: bold;
+        }
+
+        .stat-box span {
+            display: block;
+            font-size: clamp(18px, 5vw, 24px);
+            color: #7c3aed;
+        }
+
+        /* ── QUESTION CARD ── */
+        .question-card {
+            background: linear-gradient(135deg, #ede9fe, #dbeafe);
+            border-radius: 22px;
+            padding: 16px 12px 18px;
+            margin-bottom: 12px;
+        }
+
+        .operator-badge {
+            display: inline-block;
+            background: white;
+            color: #7c3aed;
+            border-radius: 10px;
+            padding: 3px 12px;
+            font-size: clamp(12px, 3.5vw, 14px);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: clamp(38px, 12vw, 60px);
+            font-weight: bold;
+            color: #1e1b4b;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        /* Visual helper — shows emoji icons representing numbers */
+        .visual-helper {
+            min-height: 36px;
+            font-size: clamp(18px, 5vw, 24px);
+            line-height: 1.4;
+            margin-bottom: 6px;
+            word-break: break-all;
+            padding: 0 4px;
+        }
+
+        .helper-label {
+            font-size: clamp(11px, 3vw, 13px);
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .strikethrough { opacity: 0.28; text-decoration: line-through; }
+
+        /* ── ANSWER BUTTONS ── */
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .answer-btn {
+            padding: 16px 10px;
+            font-size: clamp(22px, 7vw, 30px);
+            font-weight: bold;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            box-shadow: 0 4px 12px rgba(139,92,246,0.3);
+            transition: transform 0.15s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .answer-btn:active { transform: scale(0.95); }
+        .answer-btn.correct-ans { background: linear-gradient(135deg, #22c55e, #16a34a) !important; }
+        .answer-btn.wrong-ans   { background: linear-gradient(135deg, #ef4444, #dc2626) !important; }
+
+        /* ── FEEDBACK ── */
+        .feedback {
+            font-size: clamp(17px, 5vw, 22px);
+            font-weight: bold;
+            min-height: 28px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .feedback.correct { color: #16a34a; }
+        .feedback.wrong   { color: #dc2626; }
+
+        /* ── PROGRESS ── */
+        .progress-wrap {
+            background: #e5e7eb;
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #6366f1);
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .progress-text {
+            font-size: clamp(11px, 3vw, 13px);
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        /* ── END SCREEN ── */
+        .end-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .end-screen h2 {
+            font-size: clamp(26px, 8vw, 40px);
+            color: #7c3aed;
+            margin-bottom: 6px;
+        }
+
+        .end-trophy { font-size: clamp(65px, 20vw, 100px); margin: 8px 0; }
+
+        .end-stats {
+            font-size: clamp(15px, 4.5vw, 19px);
+            color: #374151;
+            font-weight: bold;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .stars { font-size: clamp(24px, 7vw, 36px); margin-bottom: 10px; }
+
+        .btn-play-again {
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            color: white;
+            border-radius: 50px;
+            padding: 14px 44px;
+            font-size: clamp(16px, 4.5vw, 20px);
+            box-shadow: 0 5px 20px rgba(124,58,237,0.35);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* ── CELEBRATION ── */
+        .floating {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: clamp(20px, 5.5vw, 28px);
+            top: -40px;
+            animation: floatDown 3.5s ease-in forwards;
+        }
+
+        @keyframes floatDown {
+            0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <!-- ── GAME SCREEN ── -->
+    <div id="gameScreen">
+        <h1>🔢 Maths Fun!</h1>
+
+        <div class="mode-row">
+            <button class="mode-btn mode-add active-mode" onclick="setMode('add',this)">➕ Addition</button>
+            <button class="mode-btn mode-sub" onclick="setMode('sub',this)">➖ Subtraction</button>
+            <button class="mode-btn mode-mix" onclick="setMode('mix',this)">🔀 Mixed</button>
+        </div>
+
+        <div class="level-row">
+            <button class="level-btn level-easy active-level" onclick="setLevel('easy',this)">😊 Easy (1–10)</button>
+            <button class="level-btn level-medium" onclick="setLevel('medium',this)">🤔 Medium (1–20)</button>
+            <button class="level-btn level-hard" onclick="setLevel('hard',this)">🔥 Hard (1–50)</button>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-box">⭐ Score<span id="score">0</span></div>
+            <div class="stat-box">✅ Correct<span id="correct">0</span></div>
+            <div class="stat-box">🔥 Streak<span id="streak">0</span></div>
+        </div>
+
+        <div class="question-card">
+            <div class="operator-badge" id="operatorBadge">➕ Addition</div>
+            <div class="question-text" id="questionText">? ? ?</div>
+            <div class="helper-label" id="helperLabel"></div>
+            <div class="visual-helper" id="visualHelper"></div>
+        </div>
+
+        <div class="answers-grid" id="answersGrid"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="progress-wrap">
+            <div class="progress-bar" id="progressBar" style="width:0%"></div>
+        </div>
+        <div class="progress-text" id="progressText">Question 1 of 10</div>
+    </div>
+
+    <!-- ── END SCREEN ── -->
+    <div class="end-screen" id="endScreen">
+        <h2>🎉 Amazing Work! 🎉</h2>
+        <div class="end-trophy" id="endTrophy">🏆</div>
+        <div class="stars" id="endStars"></div>
+        <div class="end-stats" id="endStats"></div>
+        <button class="btn-play-again" onclick="restartGame()">🔄 Play Again</button>
+    </div>
+
+</div>
+
+<script>
+    // ── SOUND ENGINE ─────────────────────────────────────────────────
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+        const sequences = {
+            correct:     [{f:523,d:0.08},{f:659,d:0.08},{f:784,d:0.18}],
+            wrong:       [{f:300,d:0.1},{f:200,d:0.25}],
+            celebration: [{f:523,d:0.07},{f:587,d:0.07},{f:659,d:0.07},{f:784,d:0.07},{f:1047,d:0.25}],
+            streak:      [{f:784,d:0.08},{f:880,d:0.08},{f:988,d:0.08},{f:1047,d:0.2}]
+        };
+        let t = ctx.currentTime;
+        (sequences[type] || []).forEach(({f, d}) => {
+            const osc  = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = f;
+            osc.type = type === 'wrong' ? 'sawtooth' : 'sine';
+            gain.gain.setValueAtTime(0.28, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + d);
+            osc.start(t);
+            osc.stop(t + d);
+            t += d;
+        });
+    }
+
+    // ── EMOJI POOL FOR VISUAL HELPER ─────────────────────────────────
+    const EMOJIS = ['🍎','🌟','🐶','🍕','⚽','🎈','🦋','🌸','🍦','🐱'];
+    let emojiForQuestion = '🍎';
+
+    // ── STATE ────────────────────────────────────────────────────────
+    let mode      = 'add';
+    let level     = 'easy';
+    let qNum      = 0;
+    const TOTAL   = 10;
+    let score     = 0;
+    let correct   = 0;
+    let streak    = 0;
+    let answered  = false;
+
+    let currentA, currentB, currentOp, correctAnswer;
+
+    // ── LEVEL RANGES ─────────────────────────────────────────────────
+    const ranges = { easy: 10, medium: 20, hard: 50 };
+
+    function setMode(m, btn) {
+        mode = m;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active-mode'));
+        btn.classList.add('active-mode');
+        qNum = 0; score = 0; correct = 0; streak = 0;
+        updateStats();
+        generateQuestion();
+    }
+
+    function setLevel(l, btn) {
+        level = l;
+        document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active-level'));
+        btn.classList.add('active-level');
+        qNum = 0; score = 0; correct = 0; streak = 0;
+        updateStats();
+        generateQuestion();
+    }
+
+    function rand(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateQuestion() {
+        if (qNum >= TOTAL) { showEnd(); return; }
+
+        answered = false;
+        document.getElementById('feedback').textContent = '';
+        document.getElementById('feedback').className = 'feedback';
+
+        const max = ranges[level];
+        emojiForQuestion = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+
+        // Decide operator
+        if (mode === 'add')      currentOp = '+';
+        else if (mode === 'sub') currentOp = '-';
+        else                     currentOp = Math.random() < 0.5 ? '+' : '-';
+
+        if (currentOp === '+') {
+            currentA = rand(1, max - 1);
+            currentB = rand(1, max - currentA);
+            correctAnswer = currentA + currentB;
+        } else {
+            // Ensure no negative answers — helps kids learn
+            currentA = rand(2, max);
+            currentB = rand(1, currentA);
+            correctAnswer = currentA - currentB;
+        }
+
+        // Display question
+        const symbol = currentOp === '+' ? '➕' : '➖';
+        document.getElementById('operatorBadge').textContent =
+            currentOp === '+' ? '➕ Addition' : '➖ Subtraction';
+        document.getElementById('questionText').textContent =
+            `${currentA} ${currentOp} ${currentB} = ?`;
+
+        // Visual helper
+        buildVisualHelper(currentOp, currentA, currentB);
+
+        // Build 4 answer choices
+        buildAnswerButtons(correctAnswer, max);
+
+        // Progress
+        const pct = (qNum / TOTAL) * 100;
+        document.getElementById('progressBar').style.width = pct + '%';
+        document.getElementById('progressText').textContent =
+            `Question ${qNum + 1} of ${TOTAL}`;
+    }
+
+    function buildVisualHelper(op, a, b) {
+        const helperLabel = document.getElementById('helperLabel');
+        const helperDiv   = document.getElementById('visualHelper');
+
+        // Only show visual helper for easy/medium and numbers ≤ 20
+        if (level === 'hard' || a > 20) {
+            helperLabel.textContent = '';
+            helperDiv.textContent   = '';
+            return;
+        }
+
+        if (op === '+') {
+            helperLabel.textContent = `Count them all together!`;
+            helperDiv.innerHTML =
+                `<span>${emojiForQuestion.repeat(a)}</span>` +
+                ` ➕ ` +
+                `<span>${emojiForQuestion.repeat(b)}</span>`;
+        } else {
+            // For subtraction: show all A items, then cross out B of them
+            helperLabel.textContent = `Cross out ${b} — how many are left?`;
+            let html = '';
+            for (let i = 0; i < a; i++) {
+                if (i < b) {
+                    html += `<span class="strikethrough">${emojiForQuestion}</span>`;
+                } else {
+                    html += `<span>${emojiForQuestion}</span>`;
+                }
+            }
+            helperDiv.innerHTML = html;
+        }
+    }
+
+    function buildAnswerButtons(correct, max) {
+        const grid = document.getElementById('answersGrid');
+        grid.innerHTML = '';
+
+        // Generate 3 wrong answers
+        const choices = new Set([correct]);
+        while (choices.size < 4) {
+            let wrong = correct + rand(-5, 5);
+            if (wrong >= 0 && wrong !== correct) choices.add(wrong);
+        }
+
+        // Shuffle
+        const arr = [...choices].sort(() => Math.random() - 0.5);
+
+        arr.forEach(val => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.textContent = val;
+            btn.onclick = () => checkAnswer(val, btn);
+            grid.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, btn) {
+        if (answered) return;
+        answered = true;
+
+        const allBtns = document.querySelectorAll('.answer-btn');
+        const feedback = document.getElementById('feedback');
+
+        // Highlight correct answer
+        allBtns.forEach(b => {
+            if (parseInt(b.textContent) === correctAnswer) b.classList.add('correct-ans');
+        });
+
+        if (selected === correctAnswer) {
+            streak++;
+            correct++;
+            score += streak >= 3 ? 15 : 10; // bonus for streaks!
+            updateStats();
+            feedback.textContent = getCorrectMessage();
+            feedback.className   = 'feedback correct';
+            if (streak >= 3) {
+                playSound('streak');
+                launchConfetti(15);
+            } else {
+                playSound('correct');
+            }
+        } else {
+            btn.classList.add('wrong-ans');
+            streak = 0;
+            updateStats();
+            feedback.textContent = getWrongMessage(correctAnswer);
+            feedback.className   = 'feedback wrong';
+            playSound('wrong');
+        }
+
+        qNum++;
+        setTimeout(generateQuestion, 2000);
+    }
+
+    function getCorrectMessage() {
+        const streak3 = document.getElementById('streak').textContent >= 3;
+        const msgs = [
+            '🎉 Fantastic!',
+            '⭐ Brilliant!',
+            '🌟 Well done!',
+            '🎊 Correct!',
+            '👏 Amazing!',
+            '🔥 Superstar!',
+        ];
+        if (parseInt(document.getElementById('streak').textContent) >= 3)
+            return '🔥 ON FIRE! +15 pts!';
+        return msgs[Math.floor(Math.random() * msgs.length)];
+    }
+
+    function getWrongMessage(answer) {
+        const msgs = [
+            `Almost! The answer was ${answer} 😊`,
+            `Not quite — it's ${answer}. You've got this! 💪`,
+            `The answer is ${answer} — try again! 🌟`,
+            `Keep going! It was ${answer} 🎯`,
+        ];
+        return msgs[Math.floor(Math.random() * msgs.length)];
+    }
+
+    function updateStats() {
+        document.getElementById('score').textContent   = score;
+        document.getElementById('correct').textContent = correct;
+        document.getElementById('streak').textContent  = streak;
+    }
+
+    // ── END SCREEN ───────────────────────────────────────────────────
+    function showEnd() {
+        document.getElementById('gameScreen').style.display = 'none';
+        const end = document.getElementById('endScreen');
+        end.style.display = 'flex';
+
+        const pct = (correct / TOTAL) * 100;
+
+        // Stars
+        let stars = '⭐';
+        let trophy = '🥉';
+        if (pct >= 60) { stars = '⭐⭐⭐';  trophy = '🥈'; }
+        if (pct >= 80) { stars = '⭐⭐⭐⭐';  trophy = '🥇'; }
+        if (pct === 100){ stars = '⭐⭐⭐⭐⭐'; trophy = '🏆'; }
+
+        document.getElementById('endStars').textContent  = stars;
+        document.getElementById('endTrophy').textContent = trophy;
+        document.getElementById('endStats').innerHTML =
+            `✅ ${correct} out of ${TOTAL} correct<br>` +
+            `⭐ Score: ${score} points<br>` +
+            `🔥 Best streak: ${streak}`;
+
+        if (pct === 100) playSound('celebration');
+        else playSound('correct');
+        launchConfetti(pct === 100 ? 50 : 25);
+    }
+
+    function restartGame() {
+        qNum = 0; score = 0; correct = 0; streak = 0;
+        updateStats();
+        document.getElementById('endScreen').style.display  = 'none';
+        document.getElementById('gameScreen').style.display = 'block';
+        generateQuestion();
+    }
+
+    function launchConfetti(count) {
+        const items = ['🦋','⭐','🎊','🎉','💛','💜','💚','❤️','🌈','✨','🌟'];
+        for (let i = 0; i < count; i++) {
+            setTimeout(() => {
+                const el = document.createElement('div');
+                el.className = 'floating';
+                el.textContent = items[Math.floor(Math.random() * items.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 5000);
+            }, i * 70);
+        }
+    }
+
+    // ── START ────────────────────────────────────────────────────────
+    generateQuestion();
+</script>
+</body>
+</html>
